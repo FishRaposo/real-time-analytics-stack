@@ -1,0 +1,14 @@
+{
+  "name": "real-time-analytics-stack",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "echo 'running dev server'",
+    "build": "echo 'building production bundle'",
+    "test": "echo 'running tests'"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "typescript": "^5.0.0"
+  }
+}
