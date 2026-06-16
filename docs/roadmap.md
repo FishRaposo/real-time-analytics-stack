@@ -1,27 +1,49 @@
-# Project Roadmap - Real-Time Analytics Stack
+# Roadmap — Real-Time Analytics Stack
 
-This document outlines the milestones and developmental timeline for the Real-Time Analytics Stack.
-
----
-
-## Milestone 1: Event Ingestion & WebSocket Baseline (Completed)
-- **Multi-Service Directory**: Initialize codebase under `services/api/src/`.
-- **FastAPI Event Route**: Endpoint (`POST /events`) validating incoming JSON schemas.
-- **WebSocket Broadcast Route**: Open full-duplex socket (`WS /ws/live`) broadcasting simulated metric frames.
-- **Health Indicators**: Check dependency status.
+Status of milestones. Completed items reflect what is implemented and tested today.
 
 ---
 
-## Milestone 2: Redis Streams & Visual React Dashboard (Planned)
-- **Redis Stream Aggregations**: Buffer event counts using Redis streams. Use a Celery worker to compile rolling 1-minute statistics (events/sec, active users) and write results to Redis hashes.
-- **Interactive React Frontend**: Create a dashboard displaying animated graphs and dials (using TailwindCSS and Recharts) updating dynamically via WebSocket feeds.
-- **Dynamic Session Tracking**: Track active WebSocket connections, mapping them to coordinate multi-worker broadcasts.
-- **WebSocket Filter Querying**: Support client command messages to filter stats by event type or user category.
+## Phase 0 — Ingestion & WebSocket baseline ✅
 
----
+- Multi-service layout under `services/api/src/`.
+- `POST /events` with typed validation.
+- `WS /ws/live` full-duplex broadcast.
+- Health endpoint.
+- In-memory ring buffer + JSONL persistence.
 
-## Milestone 3: ClickHouse Persistence & Scale (Future)
-- **ClickHouse Analytics Database**: Export raw event streams to ClickHouse for efficient high-volume historical analytics.
-- **WebSocket Load Balancing**: Configure Nginx/HAProxy load balancing with sticky sessions to route WebSocket connections across multiple API nodes.
-- **Historical Query Interface**: Add REST endpoints to query historical metrics (e.g. daily/weekly event aggregation) to load historical charts on dashboard startup.
-- **JWT Authorization**: Gate WebSocket connections with JWT authentication tokens.
+## Phase 1 — Persistence & durability ✅
+
+- SQLAlchemy `Event` model + Alembic migration (`0001_initial_events`).
+- DB persistence with a **2-second probe + graceful in-memory fallback** (`db.py`).
+- JSONL retained as the append-only replay log.
+- `POST /events/batch` batch ingestion.
+- `POST /replay` to re-hydrate the buffer from the log (with validation + skip counting).
+- Filtered historical queries (`event_name`, `user_id`, time range; `source=buffer|store`).
+
+## Phase 2 — Aggregation, alerts & observability ✅
+
+- Pure rolling-window aggregation engine (1m/5m: count, unique users, by-type, error rate, events/sec) with golden tests.
+- Alert-rule engine (error_rate / event_rate / event_count / unique_users) evaluated on ingest; `GET /alerts`, `POST /alerts`.
+- Async Celery aggregation/alert worker via `shared_core.tasks` (importable with no broker; beat schedule configured).
+- Prometheus `/metrics` via `shared_core.metrics` middleware.
+
+## Phase 3 — Horizontal scale (planned)
+
+- Redis pub/sub to fan WebSocket broadcasts across uvicorn workers.
+- Centralize rolling windows in Redis so aggregates are correct across workers.
+- Dynamic session tracking mapping connections across nodes.
+- WebSocket client commands to filter the live feed by event type / user.
+
+## Phase 4 — Hardening (planned)
+
+- Auth middleware (token/JWT) gating ingest and WebSocket handshakes.
+- Per-token rate limiting on `POST /events` (`shared_core.ratelimit`).
+- JSONL rotation / retention; configurable buffer + DB retention windows.
+- Offload DB writes to the worker under high ingest load.
+
+## Phase 5 — Frontend (planned, separate stage)
+
+- React dashboard: live charts (Recharts), alert console, replay scrubber.
+- Consumes the existing API surface (aggregates, alerts, recent, `/ws/live`).
+- ClickHouse export path for high-volume historical analytics, if scale demands it.

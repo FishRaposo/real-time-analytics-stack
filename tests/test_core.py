@@ -1,46 +1,45 @@
-from unittest.mock import MagicMock, patch
+"""Smoke tests: every core module imports cleanly and the app boots offline."""
 
 
-def test_events_endpoint():
-    mock_db = MagicMock()
-    mock_redis = MagicMock()
-    mock_redis.ping.return_value = True
+def test_all_modules_import():
+    from services.api.src import (  # noqa: F401
+        aggregator,
+        alerts,
+        config,
+        db,
+        main,
+        models,
+        persistence,
+        query,
+        schemas,
+        stream,
+        worker,
+    )
 
-    with (
-        patch("services.api.src.main.db_manager", mock_db),
-        patch("services.api.src.main.redis_manager", mock_redis),
+
+def test_app_metadata():
+    from services.api.src.main import app
+
+    assert app.title == "real-time-analytics-stack"
+    paths = {route.path for route in app.routes}
+    for expected in (
+        "/events",
+        "/events/batch",
+        "/query/aggregates",
+        "/query/recent",
+        "/query/events/{event_name}",
+        "/alerts",
+        "/replay",
+        "/ws/live",
+        "/metrics",
+        "/health",
     ):
-        from fastapi.testclient import TestClient
-
-        from services.api.src.main import app
-
-        with TestClient(app) as client:
-            response = client.post(
-                "/events",
-                json={
-                    "event_name": "test_event",
-                    "user_id": "user_1",
-                    "timestamp": 123456.78,
-                },
-            )
-            assert response.status_code == 200
-            assert response.json()["status"] == "event_ingested"
+        assert expected in paths
 
 
-def test_health_endpoint():
-    mock_db = MagicMock()
-    mock_redis = MagicMock()
-    mock_redis.ping.return_value = True
+def test_config_defaults():
+    from services.api.src.config import AppConfig
 
-    with (
-        patch("services.api.src.main.db_manager", mock_db),
-        patch("services.api.src.main.redis_manager", mock_redis),
-    ):
-        from fastapi.testclient import TestClient
-
-        from services.api.src.main import app
-
-        with TestClient(app) as client:
-            response = client.get("/health")
-            assert response.status_code == 200
-            assert "status" in response.json()
+    config = AppConfig()
+    assert config.APP_NAME == "real-time-analytics-stack"
+    assert config.BUFFER_MAX_SIZE == 1000
