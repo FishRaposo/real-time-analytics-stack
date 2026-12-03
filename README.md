@@ -1,5 +1,18 @@
 # Real-Time Analytics Stack
 
+**Sub-second event analytics without a batch pipeline.**
+
+Most dashboards run on a five-to-thirty-minute lag. This stack ingests on a REST endpoint, updates rolling windows, evaluates alert rules, persists and pushes to every connected client without blocking ingestion — and runs with no database, no Redis and no keys.
+
+## What you get
+
+- Ring-buffer ingestion with rolling 1m/5m aggregation
+- Alert rules evaluated on every event
+- WebSocket fan-out to live clients
+- PostgreSQL persistence with automatic in-memory fallback
+- 87 tests, golden-pinned aggregation output
+
+---
 ![Python](https://img.shields.io/badge/Python-3.10+-3776ab?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688?logo=fastapi&logoColor=white)
 ![WebSocket](https://img.shields.io/badge/WebSocket-live-brightgreen)
