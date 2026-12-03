@@ -97,7 +97,7 @@ graph TD
 | **Worker** | Celery via shared-core | Scheduled aggregation / alert evaluation; importable with no broker |
 | **Metrics** | prometheus-client | `/metrics` request counters + latency histograms |
 | **Logging** | Loguru via shared-core | Structured, correlation-ID-tagged logs |
-| **Shared Library** | [shared-core](../shared-core/) | Config, DB, redis, errors, health, metrics, tasks |
+| **Shared Library** | shared-core | Config, DB, redis, errors, health, metrics, tasks |
 
 ## Directory Layout
 
@@ -126,15 +126,15 @@ real-time-analytics-stack/
 ## Local Setup
 
 ```bash
-# Create a venv and install shared-core + this project
+## Create a venv and install shared-core + this project
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ../shared-core
 pip install -r requirements.txt
 
-# (Optional) start PostgreSQL + Redis for real persistence + worker
+## (Optional) start PostgreSQL + Redis for real persistence + worker
 make docker-up
 
-# Run the API (works with or without the DB — falls back to in-memory)
+## Run the API (works with or without the DB — falls back to in-memory)
 make dev          # http://localhost:8000  (docs at /docs)
 ```
 
@@ -234,7 +234,7 @@ See [docs/roadmap.md](docs/roadmap.md) for the detailed breakdown and [docs/EXEC
 ## Related Projects
 
 - **[llm-cost-latency-monitor](../llm-cost-latency-monitor/)** — shares the telemetry-ingestion + DB-fallback pattern; this project generalizes it to any event type.
-- **[hermes-agent-framework](../hermes-agent-framework/)** — agent runs can emit events to this stack for live observability.
+- **hermes-agent-framework** — agent runs can emit events to this stack for live observability.
 
 ## License
 
